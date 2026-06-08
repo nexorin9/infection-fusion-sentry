@@ -1,0 +1,44 @@
+# Environment
+.env
+venv/
+.venv/
+
+# Node
+node_modules/
+
+# Build & Dist
+target/
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs & Temp
+logs/
+output/
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Data (keep sample data)
+# data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+score.json

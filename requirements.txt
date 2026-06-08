@@ -1,0 +1,6 @@
+click
+rich
+pyyaml
+jinja2
+pytest
+pytest-cov

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /*头部样式 */
+        .report-header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .report-header .meta {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .stat-card .value.red { color: #dc2626; }
+        .stat-card .value.orange { color: #f97316; }
+        .stat-card .value.yellow { color: #eab308; }
+        .stat-card .value.green { color: #22c55e; }
+        .stat-card .value.blue { color: #3b82f6; }
+
+        /* 区块样式 */
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        /* 表格样式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* 科室矩阵样式 */
+        .dept-matrix th:first-child,
+        .dept-matrix td:first-child {
+            font-weight: 500;
+        }
+
+        /* 科室矩阵斑马色 */
+        .dept-matrix tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .dept-matrix tbody tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+        .dept-matrix tbody tr:hover {
+            background-color: #e2e8f0;
+        }
+
+        .level-cell {
+            text-align: center;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* 预警级别颜色编码 */
+        .level-red {
+            background-color: #dc2626 !important;
+            color: white;
+        }
+        .level-orange {
+            background-color: #f97316 !important;
+            color: white;
+        }
+        .level-yellow {
+            background-color: #eab308 !important;
+            color: #1e293b;
+        }
+        .level-green {
+            background-color: #22c55e !important;
+            color: white;
+        }
+
+        .score-cell {
+            text-align: center;
+            font-family: "SF Mono", Monaco, monospace;
+        }
+
+        .date-cell {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .dept-name {
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .triggered-cell {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* EWMA图表样式 */
+        .ewma-chart {
+            width: 100%;
+            max-width: 700px;
+            margin: 16px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .ewma-chart .axis-label {
+            font-size: 11px;
+            fill: #64748b;
+        }
+
+        .ewma-chart .axis-line {
+            stroke: #cbd5e1;
+            stroke-width: 1;
+        }
+
+        .ewma-chart .grid-line {
+            stroke: #e2e8f0;
+            stroke-width: 0.5;
+            stroke-dasharray: 2,2;
+        }
+
+        .ewma-chart .data-line {
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .ewma-chart .data-point {
+            stroke: white;
+            stroke-width: 1.5;
+        }
+
+        .ewma-chart .control-line {
+            stroke: #94a3b8;
+            stroke-width: 1;
+            stroke-dasharray: 4,2;
+        }
+
+        .legend-item {
+            font-size: 12px;
+            fill: #334155;
+        }
+
+        .legend-color {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 4px;
+            vertical-align: middle;
+            border-radius: 2px;
+        }
+
+        .chart-container {
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        /* 预警列表样式 */
+        .alert-list tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .alert-list tbody tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+
+        .alert-row {
+            transition: background-color 0.2s;
+        }
+
+        .alert-row:hover {
+            background-color: #f1f5f9 !important;
+        }
+
+        .alert-level {
+            font-weight: 600;
+        }
+
+        .alert-dept {
+            font-weight: 500;
+        }
+
+        .alert-date {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .alert-sources {
+            font-size: 13px;
+        }
+
+        .alert-score {
+            text-align: center;
+            font-family: "SF Mono", Monaco, monospace;
+        }
+
+        .alert-remediation {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        /* 无数据提示 */
+        .no-data {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        /* 日期范围标签 */
+        .date-range {
+            display: inline-block;
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        /* 打印友好样式 */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                font-size: 12px;
+            }
+
+            .report-header {
+                background: #1e40af !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .section {
+                box-shadow: none;
+                border: 1px solid #e2e8f0;
+                page-break-inside: avoid;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            .stat-card {
+                break-inside: avoid;
+            }
+
+            /* 表格斑马色打印保留 */
+            .dept-matrix tbody tr:nth-child(even),
+            .alert-list tbody tr:nth-child(even) {
+                background-color: #f0f0f0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* 预警级别颜色打印保留 */
+            .level-red, .level-orange, .level-yellow, .level-green {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* 隐藏交互元素 */
+            .no-print {
+                display: none !important;
+            }
+
+            /* 图表打印优化 */
+            .ewma-chart {
+                max-width: 100%;
+                page-break-inside: avoid;
+            }
+
+            h2 {
+                font-size: 16px;
+            }
+
+            h3 {
+                font-size: 14px;
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .report-header h1 {
+                font-size: 22px;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 报告头部 -->
+        <div class="report-header">
+            <h1>{{ title }}</h1>
+            <div class="meta">
+                生成时间: {{ generated_at }} | 数据范围: {{ date_range }}
+            </div>
+        </div>
+
+        <!-- 统计概览 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">红色预警</div>
+                <div class="value red">{{ alert_summary.by_level.red }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">橙色预警</div>
+                <div class="value orange">{{ alert_summary.by_level.orange }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">黄色预警</div>
+                <div class="value yellow">{{ alert_summary.by_level.yellow }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">绿色（正常）</div>
+                <div class="value green">{{ alert_summary.by_level.green }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">信号总数</div>
+                <div class="value blue">{{ total_signals }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">预警总数</div>
+                <div class="value blue">{{ total_alerts }}</div>
+            </div>
+        </div>
+
+        <!-- 科室预警状态矩阵 -->
+        <div class="section">
+            <h2>科室预警状态矩阵<span class="date-range">{{ all_depts|length }} 个科室</span></h2>
+            {{ dept_matrix|safe }}
+        </div>
+
+        <!-- EWMA趋势图 -->
+        <div class="section">
+            <h2>EWMA趋势分析</h2>
+            <div class="chart-container">
+                {% for chart in ewma_charts %}
+                <div style="margin-bottom: 32px;">
+                    <h3 style="font-size: 15px; color: #475569; margin-bottom: 8px;">
+                        {{ chart.dept_name }}<span style="font-weight: normal; color: #94a3b8;">({{ chart.data_count }} 条数据)</span>
+                    </h3>
+                    {{ chart.svg|safe }}
+                </div>
+                {% else %}
+                <p class="no-data">无趋势数据</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 预警工单列表 -->
+        <div class="section">
+            <h2>预警工单列表</h2>
+            {{ alert_list|safe }}
+        </div>
+    </div>
+</body>
+</html>

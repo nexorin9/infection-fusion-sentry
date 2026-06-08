@@ -1,0 +1,79 @@
+# InfectionFusion-Sentry 配置文件
+# 院感多源数据融合先行指标预警系统
+
+# SPC EWMA 控制图参数
+ewma_lambda: 0.3  # EWMA 平滑系数，越小越敏感于历史数据
+
+control_limits:
+  ucl: 3.0   # 上控制限（标准差倍数）
+  lcl: -3.0  # 下控制限（标准差倍数）
+  target: 0.0  # 目标值（中心线）
+
+# 三源数据融合权重
+fusion_weights:
+  env: 0.3        # 环境监测权重
+  infection: 0.4  # 感染病例权重（最高，临床信号最可信）
+  aud: 0.3        # 抗菌药物使用强度权重
+
+# 预警级别阈值（融合信号分值）
+alert_thresholds:
+  green: 0.0    # 正常
+  yellow: 1.5   # 关注
+  orange: 2.5   # 预警
+  red: 3.5      # 严重
+
+# 规则引擎阈值配置
+rules:
+  # 环境培养阳性规则
+  env_positive:
+    enabled: true
+    severity: orange  # 立即触发 ORANGE 及以上预警
+
+  # AUD 突增规则
+  aud_spike:
+    enabled: true
+    std_multiplier: 2.0  # 超出历史均值 2 倍标准差
+    severity: yellow
+
+  # 感染聚集规则
+  infection_cluster:
+    enabled: true
+    consecutive_days: 3  # 连续 3 天
+    cases_threshold: 5  # 每天超过 5 例
+    severity: orange
+
+  # 培养 Turnaround 超时规则
+  turnaround_timeout:
+    enabled: true
+    hours_threshold: 72  # 超过 72 小时未出结果
+    severity: yellow
+
+# 数据新鲜度配置（小时）
+data_freshness:
+  env_monitoring: 48    # 环境监测数据有效时长
+  infection_cases: 24  # 感染病例数据有效时长
+  aud: 24               # AUD 数据有效时长
+
+# 输出配置
+output:
+  # 科室预警矩阵颜色方案
+  alert_colors:
+    green: "#4CAF50"
+    yellow: "#FFEB3B"
+    orange: "#FF9800"
+    red: "#F44336"
+    unknown: "#9E9E9E"
+
+  # 报告配置
+  report:
+    title: "院感多源数据融合预警报告"
+    date_format: "%Y-%m-%d"
+    include_charts: true
+    include_dept_matrix: true
+    include_alert_list: true
+
+  # 工单配置
+  workorder:
+    include_improvement: true
+    include_signature_line: true
+    default_assignee: "科室感控员"
